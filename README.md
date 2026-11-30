@@ -6,7 +6,7 @@
 
 
 <a href="https://packagist.org/packages/hoangphamdev/simple-admin-generator">
-    <img src="https://img.shields.io/badge/vesion-V2.0.4-blue" alt="Packagist">
+    <img src="https://img.shields.io/badge/version-v2.1.0-blue" alt="Version v2.1.0">
 </a>
 <a href="https://packagist.org/packages/hoangphamdev/simple-admin-generator">
     <img src="https://img.shields.io/badge/license-MIT-green" alt="Packagist">
