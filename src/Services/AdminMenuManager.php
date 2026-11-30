@@ -65,7 +65,8 @@ class AdminMenuManager
         $requiresSuperUser = in_array($item->key, ['administrators', 'system'], true)
             || Str::startsWith($item->key, ['administrators.', 'system.'])
             || ($item->link_type === AdminMenuLinkType::Route
-                && Str::startsWith((string) $item->target, ['sag.admin.', 'sag.menu.']));
+                && (Str::startsWith((string) $item->target, ['sag.admin.', 'sag.menu.'])
+                    || $item->target === 'sag.notifications.index'));
 
         if ($requiresSuperUser && !$isSuperUser) {
             return false;

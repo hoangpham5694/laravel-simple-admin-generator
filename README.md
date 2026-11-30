@@ -261,6 +261,53 @@ file under `resources/views/components/sag-form`:
 php artisan vendor:publish --tag=sag-form-components
 ```
 
+
+## Admin notifications
+
+Run `php artisan migrate` in the application to enable database notifications.
+The package can share Laravel's standard `notifications` table with the application.
+
+```php
+use HoangPhamDev\SimpleAdminGenerator\Notifications\AdminNotification;
+use HoangPhamDev\SimpleAdminGenerator\Services\AdminNotificationSender;
+
+$notification = new AdminNotification(
+    title: 'New order',
+    routeName: 'admin.orders.show',
+    routeParameters: ['order' => $order->getKey()],
+);
+
+$sender = app(AdminNotificationSender::class);
+// Choose one audience per send:
+$sender->sendToAll($notification);
+$sender->sendToSuperUsers($notification);
+$sender->sendToAdmin($adminId, $notification);
+```
+
+The dropdown shows the latest ten notifications for the signed-in admin.
+Clicking a notification marks it as read and opens its destination. The
+dropdown also lets admins mark the displayed notifications as read or
+permanently delete the displayed notifications that have been read. The
+badge counts all unread notifications for the signed-in admin.
+The destination route controls its own access permissions. For a customized
+navbar, replace the old notification markup with
+`@include('sag::notifications.dropdown')`.
+
+Super users can open **Manage notifications** from the dropdown to view
+notifications for all recipients and permanently delete package notifications
+older than 1, 3, 7, or 30 days. Choose whether to delete only read
+notifications or both read and unread notifications. The application can run
+or schedule the same cleanup with any positive retention period.
+
+```sh
+# Delete both read and unread notifications
+php artisan sag:notifications:prune --days=90
+
+# Delete only read notifications
+php artisan sag:notifications:prune --days=90 --read-only
+```
+
+
 Other
 ------------
 `simple-admin-generator` based on following plugins or services:

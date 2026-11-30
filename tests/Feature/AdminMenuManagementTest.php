@@ -19,11 +19,48 @@ class AdminMenuManagementTest extends TestCase
         $this->seed(AdminMenuItemSeeder::class);
         $this->seed(AdminMenuItemSeeder::class);
 
-        $this->assertDatabaseCount('admin_menu_items', 7);
+        $this->assertDatabaseCount('admin_menu_items', 8);
         $this->assertDatabaseHas('admin_menu_items', [
             'key' => 'administrators.create',
             'target' => 'sag.admin.create',
         ]);
+    }
+
+    public function testSeedMenuCommandRestoresMissingDefaultsAndPreservesExistingItems(): void
+    {
+        $this->seed(AdminMenuItemSeeder::class);
+
+        $system = AdminMenuItem::query()->where('key', 'system')->firstOrFail();
+        $system->update(['title' => 'Custom System', 'sort_order' => 90, 'is_active' => false]);
+        AdminMenuItem::query()->create([
+            'parent_id' => $system->id,
+            'key' => 'system.custom',
+            'title' => 'Custom Menu',
+            'link_type' => AdminMenuLinkType::None,
+        ]);
+        AdminMenuItem::query()->whereIn('key', ['profile', 'system.menus', 'system.notifications'])->delete();
+
+        $snapshot = static fn () => AdminMenuItem::query()->orderBy('id')->get()
+            ->mapWithKeys(static fn (AdminMenuItem $item) => [$item->key => $item->getAttributes()])
+            ->all();
+        $existingItems = $snapshot();
+
+        $this->artisan('sag:seed-menu')->assertSuccessful();
+
+        $this->assertDatabaseHas('admin_menu_items', ['key' => 'profile', 'target' => 'sag.profile']);
+        $this->assertDatabaseHas('admin_menu_items', ['key' => 'system.menus', 'parent_id' => $system->id]);
+        $this->assertDatabaseHas('admin_menu_items', [
+            'key' => 'system.notifications',
+            'parent_id' => $system->id,
+            'target' => 'sag.notifications.index',
+        ]);
+        $restoredItems = $snapshot();
+        $this->assertCount(count($existingItems) + 3, $restoredItems);
+        $this->assertSame($existingItems, array_intersect_key($restoredItems, $existingItems));
+
+        $this->artisan('sag:seed-menu')->assertSuccessful();
+
+        $this->assertSame($restoredItems, $snapshot());
     }
 
     public function testSidebarTreeContainsResolvedActiveMenuItems(): void
@@ -36,7 +73,11 @@ class AdminMenuManagementTest extends TestCase
 
         $this->assertCount(4, $tree);
         $this->assertNotNull($system);
-        $this->assertCount(1, $system->childrenRecursive);
+        $this->assertCount(2, $system->childrenRecursive);
+        $this->assertStringEndsWith(
+            '/admin/notifications',
+            $system->childrenRecursive->firstWhere('key', 'system.notifications')->resolved_url
+        );
         $this->assertStringEndsWith('/admin/profile', $tree->firstWhere('key', 'profile')->resolved_url);
         $this->assertStringEndsWith(
             '/admin/menus',
@@ -133,6 +174,12 @@ class AdminMenuManagementTest extends TestCase
             'title' => 'Custom menu link',
             'link_type' => AdminMenuLinkType::Route,
             'target' => 'sag.menu.index',
+        ]);
+        AdminMenuItem::query()->create([
+            'key' => 'custom-notifications-link',
+            'title' => 'Custom notifications link',
+            'link_type' => AdminMenuLinkType::Route,
+            'target' => 'sag.notifications.index',
         ]);
 
         $this->assertSame(['dashboard', 'profile'], app(AdminMenuManager::class)->sidebarTree()->pluck('key')->all());

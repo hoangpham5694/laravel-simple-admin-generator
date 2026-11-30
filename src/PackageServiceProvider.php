@@ -6,6 +6,7 @@ use HoangPhamDev\SimpleAdminGenerator\Console\GenerateHomeControllerCommand;
 use HoangPhamDev\SimpleAdminGenerator\Console\GenerateUiCommand;
 use HoangPhamDev\SimpleAdminGenerator\Console\GenerateCrudCommand;
 use HoangPhamDev\SimpleAdminGenerator\Console\InstallCommand;
+use HoangPhamDev\SimpleAdminGenerator\Console\PruneNotificationsCommand;
 use HoangPhamDev\SimpleAdminGenerator\Console\SeedAdminCommand;
 use HoangPhamDev\SimpleAdminGenerator\Console\SeedMenuCommand;
 use HoangPhamDev\SimpleAdminGenerator\Console\SyncMenuFromJsonCommand;
@@ -97,6 +98,7 @@ class PackageServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([
                 InstallCommand::class,
+                PruneNotificationsCommand::class,
                 GenerateControllerCommand::class,
                 GenerateUiCommand::class,
                 GenerateCrudCommand::class,
