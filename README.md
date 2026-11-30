@@ -175,6 +175,46 @@ and `--model-class` is available only with `--table`. Existing generated files
 are protected unless `--force` is passed. Add `--skip-menu` to omit the admin
 menu item.
 
+### reCAPTCHA v3 for admin login
+
+Set these variables in the host application's `.env` to enable reCAPTCHA v3.
+Register the login domain with Google reCAPTCHA and use the corresponding v3 keys.
+For the local test app, set the hostname to `package-development.test` and use keys registered for that hostname.
+
+```dotenv
+SAG_RECAPTCHA_ENABLED=true
+SAG_RECAPTCHA_SITE_KEY=
+SAG_RECAPTCHA_SECRET_KEY=
+SAG_RECAPTCHA_HOSTNAME=package-development.test
+SAG_RECAPTCHA_MIN_SCORE=0.5
+```
+
+The hostname defaults to the host portion of `APP_URL`. Run `php artisan config:clear` after changing
+these settings if the configuration is cached. reCAPTCHA is disabled by default.
+
+### Restrict host routes to super users
+
+The package registers the `sag.super_user` middleware alias automatically.
+Apply it to routes in your Laravel application's `routes/web.php`.
+
+```php
+use App\Http\Controllers\ReportController;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/admin/reports', [ReportController::class, 'index'])
+    ->middleware('sag.super_user');
+```
+
+To protect a group, use `Route::middleware('sag.super_user')->group(...)`.
+You can also pass
+`\HoangPhamDev\SimpleAdminGenerator\Http\Middleware\RequireSuperUser::class`
+directly to `middleware()`.
+
+The middleware checks the session on the package's `admin` guard. Guests are
+redirected to the SAG login page, and authenticated admins without
+`is_super_user = 1` receive HTTP 403. Use the `web` middleware group when
+registering these routes outside `routes/web.php` so the session is available.
+
 ### Layout customization
 
 Layouts are loaded directly from the package as `sag::layouts.*`; `sag:install`

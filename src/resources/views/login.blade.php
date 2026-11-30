@@ -24,8 +24,23 @@
         <div class="card-body login-card-body">
             <p class="login-box-msg">Sign in to start your session</p>
 
-            <form action="{{route('sag.login')}}" method="post">
+            <form action="{{route('sag.login')}}" method="post"
+                @if(config('sag.recaptcha.enabled'))
+                    data-recaptcha-site-key="{{ config('sag.recaptcha.site_key') }}"
+                    data-recaptcha-action="{{ \HoangPhamDev\SimpleAdminGenerator\Services\RecaptchaV3::ACTION }}"
+                @endif
+            >
                 @csrf
+                @if(config('sag.recaptcha.enabled'))
+                    <input type="hidden" name="g-recaptcha-response" value="">
+                    @error('g-recaptcha-response')
+                        <p class="text-danger" role="alert">{{ $message }}</p>
+                    @enderror
+                    <p class="text-danger" role="alert" data-recaptcha-error hidden>
+                        Could not verify reCAPTCHA. Please try again.
+                    </p>
+                    <noscript><p class="text-danger">Enable JavaScript to complete reCAPTCHA verification.</p></noscript>
+                @endif
                 <div class="form-group">
                     <div class="input-group">
                         <input type="email" value="{{old('email')}}" name="email" class="form-control" placeholder="Email">
@@ -95,5 +110,58 @@
 <script src="{{asset('sag/plugins/bootstrap/js/bootstrap.bundle.min.js')}}"></script>
 <!-- AdminLTE App -->
 <script src="{{asset('sag/dist/js/adminlte.min.js')}}"></script>
+@if(config('sag.recaptcha.enabled'))
+    <script src="https://www.google.com/recaptcha/api.js?render={{ config('sag.recaptcha.site_key') }}" defer></script>
+    <script>
+        (() => {
+            const form = document.querySelector('[data-recaptcha-site-key]');
+            const button = form.querySelector('button[type="submit"]');
+            const token = form.elements.namedItem('g-recaptcha-response');
+            const error = form.querySelector('[data-recaptcha-error]');
+            const { recaptchaSiteKey, recaptchaAction } = form.dataset;
+
+            function reset() {
+                button.disabled = false;
+                token.value = '';
+            }
+
+            form.addEventListener('submit', async event => {
+                event.preventDefault();
+                if (button.disabled) return;
+
+                button.disabled = true;
+                error.hidden = true;
+                let timeout;
+
+                try {
+                    const captcha = window.grecaptcha;
+                    if (!recaptchaSiteKey || !captcha) throw new Error('reCAPTCHA unavailable');
+
+                    const response = await new Promise((resolve, reject) => {
+                        timeout = setTimeout(() => reject(new Error('reCAPTCHA timeout')), 10000);
+                        captcha.ready(async () => {
+                            try {
+                                resolve(await captcha.execute(recaptchaSiteKey, { action: recaptchaAction }));
+                            } catch (reason) {
+                                reject(reason);
+                            }
+                        });
+                    });
+
+                    if (!response) throw new Error('Empty reCAPTCHA response');
+                    token.value = response;
+                    HTMLFormElement.prototype.submit.call(form);
+                } catch {
+                    reset();
+                    error.hidden = false;
+                } finally {
+                    clearTimeout(timeout);
+                }
+            });
+
+            window.addEventListener('pageshow', reset);
+        })();
+    </script>
+@endif
 </body>
 </html>

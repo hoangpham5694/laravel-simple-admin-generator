@@ -10,6 +10,7 @@ use HoangPhamDev\SimpleAdminGenerator\Console\SeedAdminCommand;
 use HoangPhamDev\SimpleAdminGenerator\Console\SeedMenuCommand;
 use HoangPhamDev\SimpleAdminGenerator\Console\SyncMenuFromJsonCommand;
 use HoangPhamDev\SimpleAdminGenerator\Http\Middleware\AuthAdmin;
+use HoangPhamDev\SimpleAdminGenerator\Http\Middleware\RequireSuperUser;
 use HoangPhamDev\SimpleAdminGenerator\Services\AdminMenuManager;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Route;
@@ -60,6 +61,7 @@ class PackageServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
         $router = $this->app->make(Router::class);
         $router->aliasMiddleware('admin', AuthAdmin::class);
+        $router->aliasMiddleware('sag.super_user', RequireSuperUser::class);
 
         Config::set('auth.guards.admin', [
             'driver' => 'session',

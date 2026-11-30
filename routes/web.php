@@ -10,7 +10,10 @@ Route::post('/login', [AuthController::class, 'login'])->name('sag.login');
 Route::middleware(['admin'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('sag.logout');
     Route::get('/profile', [AuthController::class, 'profile'])->name('sag.profile');
+    Route::put('/profile/password', [AuthController::class, 'updatePassword'])->name('sag.profile.password');
+});
 
+Route::middleware('sag.super_user')->group(function () {
     Route::get('/admins', [AdminController::class, 'index'])->name('sag.admin.index');
     Route::get('/admins/edit/{id}', [AdminController::class, 'edit'])->name('sag.admin.edit');
     Route::get('/admins/detail/{id}', [AdminController::class, 'detail'])->name('sag.admin.detail');

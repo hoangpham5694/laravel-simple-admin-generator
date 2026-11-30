@@ -4,11 +4,12 @@ namespace HoangPhamDev\SimpleAdminGenerator\Tests\Feature;
 
 use HoangPhamDev\SimpleAdminGenerator\Database\Seeders\AdminMenuItemSeeder;
 use HoangPhamDev\SimpleAdminGenerator\Enums\AdminMenuLinkType;
-use HoangPhamDev\SimpleAdminGenerator\Http\Middleware\AuthAdmin;
 use HoangPhamDev\SimpleAdminGenerator\Models\AdminMenuItem;
 use HoangPhamDev\SimpleAdminGenerator\Services\AdminMenuKeyService;
 use HoangPhamDev\SimpleAdminGenerator\Services\AdminMenuManager;
 use HoangPhamDev\SimpleAdminGenerator\Tests\TestCase;
+use Illuminate\Auth\GenericUser;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 
 class AdminMenuManagementTest extends TestCase
@@ -27,6 +28,7 @@ class AdminMenuManagementTest extends TestCase
 
     public function testSidebarTreeContainsResolvedActiveMenuItems(): void
     {
+        $this->actingAs(new GenericUser(['id' => 1, 'is_super_user' => 1]), 'admin');
         $this->seed(AdminMenuItemSeeder::class);
 
         $tree = app(AdminMenuManager::class)->sidebarTree();
@@ -44,7 +46,7 @@ class AdminMenuManagementTest extends TestCase
 
     public function testCrudEndpointsGenerateHierarchicalKeys(): void
     {
-        $this->withoutMiddleware(AuthAdmin::class);
+        $this->actingAs(new GenericUser(['id' => 1, 'is_super_user' => 1]), 'admin');
 
         $parentResponse = $this->postJson(route('sag.menu.store'), [
             'title' => 'Content Management',
@@ -101,6 +103,40 @@ class AdminMenuManagementTest extends TestCase
             'parent_id' => null,
             'key' => 'articles',
         ]);
+    }
+
+    public function test_regular_admin_cannot_access_administrator_or_system_routes(): void
+    {
+        $this->actingAs(new GenericUser(['id' => 1, 'is_super_user' => 0]), 'admin');
+
+        foreach (Route::getRoutes() as $route) {
+            if (str_starts_with($route->getName() ?? '', 'sag.admin.')
+                || str_starts_with($route->getName() ?? '', 'sag.menu.')) {
+                $this->json($route->methods()[0], route($route->getName(), ['id' => 1, 'adminMenuItem' => 1]))
+                    ->assertForbidden();
+            }
+        }
+    }
+
+    public function test_guest_is_redirected_to_login_from_super_user_routes(): void
+    {
+        $this->get(route('sag.admin.index'))->assertRedirect(route('sag.index'));
+        $this->get(route('sag.menu.index'))->assertRedirect(route('sag.index'));
+    }
+
+    public function test_regular_admin_sidebar_hides_restricted_sections_and_links(): void
+    {
+        $this->actingAs(new GenericUser(['id' => 1, 'is_super_user' => 0]), 'admin');
+        $this->seed(AdminMenuItemSeeder::class);
+        AdminMenuItem::query()->create([
+            'key' => 'custom-menu-link',
+            'title' => 'Custom menu link',
+            'link_type' => AdminMenuLinkType::Route,
+            'target' => 'sag.menu.index',
+        ]);
+
+        $this->assertSame(['dashboard', 'profile'], app(AdminMenuManager::class)->sidebarTree()->pluck('key')->all());
+        $this->get(route('sag.dashboard'))->assertOk();
     }
 
     public function testReorderRejectsParentChildCycles(): void
