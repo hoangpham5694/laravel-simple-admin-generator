@@ -1,3 +1,11 @@
+# Browser testing
+
+Use `ego-browser` for all browser and UI testing in this repository.
+Read and follow the `ego-browser` skill before running browser checks.
+Use `http://package-development.test/` as the base URL. This domain serves
+the Laravel 12 app in `manual-test/public`. Start admin flows at
+`http://package-development.test/admin/login`.
+
 # Testing
 
 Run package tests in the existing PHP container. Do not use the host PHP CLI.
@@ -19,7 +27,7 @@ docker exec \
   -e SAG_TEST_DB_USERNAME="$task_db_user" \
   -e SAG_TEST_DB_PASSWORD="$task_db_password" \
   docker82-workspace-1 \
-  sh -lc 'cd /var/www/html/laravel_package_development/simple-admin-generation && composer test'
+  sh -lc 'cd /var/www/html/laravel-simple-admin-generation && composer test'
 ```
 
 This suite runs migrations and writes test records to the configured MySQL

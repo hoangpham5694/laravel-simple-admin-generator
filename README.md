@@ -17,6 +17,10 @@ Requirements
  - PHP >= 8.1
  - Laravel >= 9.x
 
+## Manual testing on Laravel 12
+
+The [manual test app](manual-test/README.md) uses a Composer symlink to run the package directly from this checkout.
+
 ## Prerequisites
 
 If you don't already have an Apache local environment with PHP and MySQL, use one of the following links:
