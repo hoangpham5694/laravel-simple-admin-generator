@@ -101,5 +101,19 @@ class AdminMenuItemSeeder extends Seeder
                 'is_active' => true,
             ]
         );
+
+        AdminMenuItem::query()->firstOrCreate(
+            ['key' => 'system.notifications'],
+            [
+                'parent_id' => $system->id,
+                'title' => 'Notifications',
+                'icon' => 'far fa-bell',
+                'sort_order' => 20,
+                'link_type' => AdminMenuLinkType::Route,
+                'target' => 'sag.notifications.index',
+                'target_window' => '_self',
+                'is_active' => true,
+            ]
+        );
     }
 }

@@ -110,7 +110,7 @@ class AdminMenuJsonTest extends TestCase
 
         $this->seed(AdminMenuItemSeeder::class);
         $this->assertJsonMatchesDatabase();
-        $this->assertCount(7, json_decode(file_get_contents(config('sag.menu_json_path')), true));
+        $this->assertCount(8, json_decode(file_get_contents(config('sag.menu_json_path')), true));
     }
 
     public function testImportReplacesAllRecordsAndPreservesIdsParentsAndSourceJson(): void
