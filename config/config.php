@@ -16,6 +16,7 @@ return [
     'turnstile' => [
         'site_key' => env('SAG_TURNSTILE_SITE_KEY'),
         'theme' => env('SAG_TURNSTILE_THEME', 'auto'),
+        'appearance' => env('SAG_TURNSTILE_APPEARANCE'),
         'secret_key' => env('SAG_TURNSTILE_SECRET_KEY'),
         'hostname' => CaptchaHostnames::parse(
             env('SAG_TURNSTILE_HOSTNAMES', env('SAG_TURNSTILE_HOSTNAME', $defaultHostname))

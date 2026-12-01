@@ -74,9 +74,14 @@
 
                 @if($captchaField === 'cf-turnstile-response')
                     @php($theme = config('sag.turnstile.theme', 'auto'))
+                    @php($appearance = config('sag.turnstile.appearance'))
                     <div class="cf-turnstile mt-3" data-sitekey="{{ config('sag.turnstile.site_key') }}"
                          data-action="{{ $captchaAction }}" data-size="flexible"
-                         data-theme="{{ in_array($theme, ['light', 'dark'], true) ? $theme : 'auto' }}"></div>
+                         data-theme="{{ in_array($theme, ['light', 'dark'], true) ? $theme : 'auto' }}"
+                         @if(in_array($appearance, ['always', 'execute', 'interaction-only'], true))
+                             data-appearance="{{ $appearance }}"
+                         @endif
+                    ></div>
                     <noscript><p class="text-danger">Enable JavaScript to complete Turnstile verification.</p></noscript>
                 @endif
 

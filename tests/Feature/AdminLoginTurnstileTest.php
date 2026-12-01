@@ -40,6 +40,7 @@ class AdminLoginTurnstileTest extends TestCase
             ->assertSee('data-sitekey="turnstile-public-key"', false)
             ->assertSee('data-action="admin_login"', false)
             ->assertSee('data-theme="auto"', false)
+            ->assertDontSee('data-appearance=', false)
             ->assertSee('https://challenges.cloudflare.com/turnstile/v0/api.js')
             ->assertDontSee('turnstile-private-key')
             ->assertDontSee('www.google.com/recaptcha');
@@ -51,6 +52,21 @@ class AdminLoginTurnstileTest extends TestCase
             config(['sag.turnstile.theme' => $theme]);
 
             $this->get(route('sag.index'))->assertOk()->assertSee('data-theme="'.$expected.'"', false);
+        }
+    }
+
+    public function test_login_page_renders_supported_widget_appearance_modes(): void
+    {
+        foreach (['always', 'execute', 'interaction-only'] as $appearance) {
+            config(['sag.turnstile.appearance' => $appearance]);
+
+            $this->get(route('sag.index'))->assertOk()->assertSee('data-appearance="'.$appearance.'"', false);
+        }
+
+        foreach (['', 'invalid'] as $appearance) {
+            config(['sag.turnstile.appearance' => $appearance]);
+
+            $this->get(route('sag.index'))->assertOk()->assertDontSee('data-appearance=', false);
         }
     }
 

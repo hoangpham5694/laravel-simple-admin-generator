@@ -217,10 +217,13 @@ SAG_LOGIN_CAPTCHA_PROVIDER=turnstile
 SAG_TURNSTILE_SITE_KEY=
 SAG_TURNSTILE_SECRET_KEY=
 SAG_TURNSTILE_THEME=auto
+SAG_TURNSTILE_APPEARANCE=
 SAG_TURNSTILE_HOSTNAMES=package-development.test,admin-alt.example.com
 ```
 
 Set `SAG_TURNSTILE_THEME` or the `turnstile.theme` entry in `config/sag.php` to `auto` (follow the visitor's system theme), `light`, or `dark`. Missing or unsupported values use `auto`. Set `light` to keep the widget light on a light login form. [Cloudflare widget theme options](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/widget-configurations/#theme-options)
+
+Use `SAG_TURNSTILE_APPEARANCE` or `turnstile.appearance` in `config/sag.php` to control when the widget appears. Supported values are `always`, `execute`, and `interaction-only`. When the value is blank, unset, or unsupported, the widget uses Cloudflare's default appearance. [Cloudflare widget appearance modes](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/widget-configurations/#appearance-modes)
 
 `SAG_TURNSTILE_HOSTNAMES` accepts a comma-separated list of exact login hostnames.
 Set `SAG_TURNSTILE_HOSTNAMES=` to skip the hostname check.
