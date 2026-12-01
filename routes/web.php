@@ -9,6 +9,8 @@ use HoangPhamDev\SimpleAdminGenerator\Http\Controllers\AdminMenuController;
 Route::get('/login', [AuthController::class, 'index'])->name('sag.index');
 Route::post('/login', [AuthController::class, 'login'])->name('sag.login');
 Route::middleware(['admin'])->group(function () {
+    Route::get('/search', [\HoangPhamDev\SimpleAdminGenerator\Http\Controllers\SearchController::class, 'index'])->name('sag.search');
+    Route::get('/search/suggestions', [\HoangPhamDev\SimpleAdminGenerator\Http\Controllers\SearchController::class, 'suggestions'])->name('sag.search.suggestions');
     Route::post('/notifications/{notification}/open', [AdminNotificationController::class, 'open'])
         ->whereUuid('notification')->name('sag.notifications.open');
     Route::post('/notifications/read-all', [AdminNotificationController::class, 'markAllRead'])
