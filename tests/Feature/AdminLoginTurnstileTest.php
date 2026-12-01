@@ -39,9 +39,19 @@ class AdminLoginTurnstileTest extends TestCase
             ->assertSee('class="cf-turnstile mt-3"', false)
             ->assertSee('data-sitekey="turnstile-public-key"', false)
             ->assertSee('data-action="admin_login"', false)
+            ->assertSee('data-theme="auto"', false)
             ->assertSee('https://challenges.cloudflare.com/turnstile/v0/api.js')
             ->assertDontSee('turnstile-private-key')
             ->assertDontSee('www.google.com/recaptcha');
+    }
+
+    public function test_login_page_renders_the_configured_widget_theme(): void
+    {
+        foreach (['auto' => 'auto', 'light' => 'light', 'dark' => 'dark', 'invalid' => 'auto'] as $theme => $expected) {
+            config(['sag.turnstile.theme' => $theme]);
+
+            $this->get(route('sag.index'))->assertOk()->assertSee('data-theme="'.$expected.'"', false);
+        }
     }
 
     #[DataProvider('invalidCaptchaConfigurations')]

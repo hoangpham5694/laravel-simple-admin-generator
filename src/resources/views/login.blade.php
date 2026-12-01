@@ -73,8 +73,10 @@
 
 
                 @if($captchaField === 'cf-turnstile-response')
+                    @php($theme = config('sag.turnstile.theme', 'auto'))
                     <div class="cf-turnstile mt-3" data-sitekey="{{ config('sag.turnstile.site_key') }}"
-                         data-action="{{ $captchaAction }}" data-size="flexible"></div>
+                         data-action="{{ $captchaAction }}" data-size="flexible"
+                         data-theme="{{ in_array($theme, ['light', 'dark'], true) ? $theme : 'auto' }}"></div>
                     <noscript><p class="text-danger">Enable JavaScript to complete Turnstile verification.</p></noscript>
                 @endif
 

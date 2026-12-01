@@ -6,7 +6,7 @@
 
 
 <a href="https://packagist.org/packages/hoangphamdev/simple-admin-generator">
-    <img src="https://img.shields.io/badge/version-v2.1.3-blue" alt="Version v2.1.3">
+    <img src="https://img.shields.io/badge/version-v2.1.4-blue" alt="Version v2.1.4">
 </a>
 <a href="https://packagist.org/packages/hoangphamdev/simple-admin-generator">
     <img src="https://img.shields.io/badge/license-MIT-green" alt="Packagist">
@@ -216,8 +216,11 @@ SAG_LOGIN_CAPCHA_ENABLE=true
 SAG_LOGIN_CAPTCHA_PROVIDER=turnstile
 SAG_TURNSTILE_SITE_KEY=
 SAG_TURNSTILE_SECRET_KEY=
+SAG_TURNSTILE_THEME=auto
 SAG_TURNSTILE_HOSTNAMES=package-development.test,admin-alt.example.com
 ```
+
+Set `SAG_TURNSTILE_THEME` or the `turnstile.theme` entry in `config/sag.php` to `auto` (follow the visitor's system theme), `light`, or `dark`. Missing or unsupported values use `auto`. Set `light` to keep the widget light on a light login form. [Cloudflare widget theme options](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/widget-configurations/#theme-options)
 
 `SAG_TURNSTILE_HOSTNAMES` accepts a comma-separated list of exact login hostnames.
 Set `SAG_TURNSTILE_HOSTNAMES=` to skip the hostname check.

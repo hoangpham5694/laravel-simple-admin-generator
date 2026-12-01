@@ -15,6 +15,7 @@ return [
     'login_captcha_provider' => env('SAG_LOGIN_CAPTCHA_PROVIDER'),
     'turnstile' => [
         'site_key' => env('SAG_TURNSTILE_SITE_KEY'),
+        'theme' => env('SAG_TURNSTILE_THEME', 'auto'),
         'secret_key' => env('SAG_TURNSTILE_SECRET_KEY'),
         'hostname' => CaptchaHostnames::parse(
             env('SAG_TURNSTILE_HOSTNAMES', env('SAG_TURNSTILE_HOSTNAME', $defaultHostname))
