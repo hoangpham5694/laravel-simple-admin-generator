@@ -357,10 +357,6 @@ Other
 + [toastr](http://codeseven.github.io/toastr/)
 + [sweetalert2](https://github.com/sweetalert2/sweetalert2)
 
-License
-------------
-`simple-admin-generator` is licensed under [The MIT License (MIT)](license.md).
-
 ### Navbar and sidebar search
 
 Search is disabled by default. The navbar offers AJAX suggestions; the sidebar
@@ -441,3 +437,9 @@ Back up customized layouts before republishing. Applications using generated
 `resources/views/sag/layouts` should copy the updated navbar/sidebar form markup
 and include `sag/js/navbar-search.js` once in their app layout. The source and
 layout stubs both include the integration; sidebar typing does not send AJAX.
+
+<!-- Add new README sections above License. -->
+
+## License
+
+`simple-admin-generator` is licensed under [The MIT License (MIT)](license.md).
