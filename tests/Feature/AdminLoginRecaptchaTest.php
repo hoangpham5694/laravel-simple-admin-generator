@@ -18,13 +18,16 @@ class AdminLoginRecaptchaTest extends TestCase
     {
         parent::setUp();
 
-        config(['sag.recaptcha' => [
-            'enabled' => true,
-            'site_key' => 'public-test-key',
-            'secret_key' => 'private-test-key',
-            'hostname' => 'package-development.test',
-            'min_score' => 0.5,
-        ]]);
+        config([
+            'sag.login_captcha_enabled' => true,
+            'sag.login_captcha_provider' => 'recaptcha',
+            'sag.recaptcha' => [
+                'site_key' => 'public-test-key',
+                'secret_key' => 'private-test-key',
+                'hostname' => 'package-development.test',
+                'min_score' => 0.5,
+            ],
+        ]);
     }
 
     public function test_login_page_only_exposes_the_public_key(): void
@@ -95,7 +98,11 @@ class AdminLoginRecaptchaTest extends TestCase
 
     public function test_disabled_recaptcha_allows_login_without_a_token(): void
     {
-        config(['sag.recaptcha.enabled' => false]);
+        config([
+            'sag.login_captcha_enabled' => false,
+            'sag.login_captcha_provider' => 'recaptcha',
+            'sag.recaptcha.enabled' => true,
+        ]);
         Http::fake();
         $this->get(route('sag.index'))->assertOk()->assertDontSee('g-recaptcha-response');
         $this->expectSuccessfulAuthentication();

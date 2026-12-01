@@ -30,11 +30,24 @@ class PackageServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../config/config.php', 'sag');
 
         $this->app->bind(LoginCaptcha::class, function ($app): LoginCaptcha {
-            return match (config('sag.login_captcha_provider')) {
-                null, 'recaptcha' => $app->make(RecaptchaV3::class),
-                'turnstile' => $app->make(Turnstile::class),
-                default => throw new \InvalidArgumentException('Invalid login CAPTCHA provider.'),
+            $provider = config('sag.login_captcha_provider');
+            $implementation = match ($provider) {
+                'recaptcha' => RecaptchaV3::class,
+                'turnstile' => Turnstile::class,
+                default => throw new \InvalidArgumentException(
+                    'SAG_LOGIN_CAPTCHA_PROVIDER must be recaptcha or turnstile when login CAPTCHA is enabled.'
+                ),
             };
+
+            foreach (['site_key', 'secret_key'] as $key) {
+                $value = config("sag.{$provider}.{$key}");
+                if (!is_string($value) || trim($value) === '') {
+                    $variable = 'SAG_'.strtoupper($provider.'_'.$key);
+                    throw new \InvalidArgumentException("{$variable} must be configured for login CAPTCHA.");
+                }
+            }
+
+            return $app->make($implementation);
         });
     }
 

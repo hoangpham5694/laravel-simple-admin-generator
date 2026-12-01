@@ -7,11 +7,9 @@ use Illuminate\Support\Facades\Http;
 
 class RecaptchaV3 implements LoginCaptcha
 {
-    public function tokenField(): ?string
+    public function tokenField(): string
     {
-        return config('sag.login_captcha_provider') === 'recaptcha' || config('sag.recaptcha.enabled')
-            ? 'g-recaptcha-response'
-            : null;
+        return 'g-recaptcha-response';
     }
 
     public function verify(string $token): bool

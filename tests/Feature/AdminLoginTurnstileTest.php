@@ -22,7 +22,7 @@ class AdminLoginTurnstileTest extends TestCase
 
         config([
             'sag.login_captcha_provider' => 'turnstile',
-            'sag.recaptcha.enabled' => true,
+            'sag.login_captcha_enabled' => true,
             'sag.turnstile' => [
                 'site_key' => 'turnstile-public-key',
                 'secret_key' => 'turnstile-private-key',
@@ -42,6 +42,50 @@ class AdminLoginTurnstileTest extends TestCase
             ->assertSee('https://challenges.cloudflare.com/turnstile/v0/api.js')
             ->assertDontSee('turnstile-private-key')
             ->assertDontSee('www.google.com/recaptcha');
+    }
+
+    #[DataProvider('invalidCaptchaConfigurations')]
+    public function test_enabled_captcha_rejects_invalid_configuration(array $settings, string $variable): void
+    {
+        config($settings);
+        $this->withoutExceptionHandling();
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage($variable);
+
+        $this->post(route('sag.login'), self::CREDENTIALS);
+    }
+
+    public static function invalidCaptchaConfigurations(): array
+    {
+        return [
+            'missing provider' => [['sag.login_captcha_provider' => null], 'SAG_LOGIN_CAPTCHA_PROVIDER'],
+            'invalid provider' => [['sag.login_captcha_provider' => 'unknown'], 'SAG_LOGIN_CAPTCHA_PROVIDER'],
+            'missing Turnstile site key' => [['sag.turnstile.site_key' => null], 'SAG_TURNSTILE_SITE_KEY'],
+            'blank Turnstile secret key' => [['sag.turnstile.secret_key' => '  '], 'SAG_TURNSTILE_SECRET_KEY'],
+            'missing reCAPTCHA secret key' => [[
+                'sag.login_captcha_provider' => 'recaptcha',
+                'sag.recaptcha.site_key' => 'public-test-key',
+                'sag.recaptcha.secret_key' => null,
+            ], 'SAG_RECAPTCHA_SECRET_KEY'],
+        ];
+    }
+
+    public function test_disabled_captcha_skips_turnstile_widget_and_verification(): void
+    {
+        config(['sag.login_captcha_enabled' => false]);
+        Http::fake();
+
+        $this->get(route('sag.index'))->assertOk()
+            ->assertDontSee('cf-turnstile')
+            ->assertDontSee('challenges.cloudflare.com');
+
+        $guard = Mockery::mock(StatefulGuard::class);
+        $guard->expects('attempt')->with(self::CREDENTIALS, false)->andReturn(true);
+        Auth::shouldReceive('guard')->with('admin')->andReturn($guard);
+
+        $this->post(route('sag.login'), self::CREDENTIALS)->assertRedirect(route('sag.dashboard'));
+
+        Http::assertNothingSent();
     }
 
     public function test_login_requires_the_selected_providers_token(): void

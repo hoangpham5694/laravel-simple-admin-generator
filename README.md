@@ -6,7 +6,7 @@
 
 
 <a href="https://packagist.org/packages/hoangphamdev/simple-admin-generator">
-    <img src="https://img.shields.io/badge/version-v2.1.2-blue" alt="Version v2.1.2">
+    <img src="https://img.shields.io/badge/version-v2.1.3-blue" alt="Version v2.1.3">
 </a>
 <a href="https://packagist.org/packages/hoangphamdev/simple-admin-generator">
     <img src="https://img.shields.io/badge/license-MIT-green" alt="Packagist">
@@ -177,12 +177,15 @@ menu item.
 
 ### CAPTCHA for admin login
 
-Set `SAG_LOGIN_CAPTCHA_PROVIDER` to `recaptcha` or `turnstile` to select a provider.
-When the selector is unset, `SAG_RECAPTCHA_ENABLED` controls whether reCAPTCHA v3 runs.
-CAPTCHA is disabled by default.
+Set `SAG_LOGIN_CAPCHA_ENABLE=true` to enable CAPTCHA for admin login with either provider.
+CAPTCHA is disabled by default. Set `SAG_LOGIN_CAPTCHA_PROVIDER` to `recaptcha` or `turnstile`.
+When CAPTCHA is enabled, the provider and its site key and secret key are required.
+The package throws a configuration exception if the provider is missing or unsupported,
+or if either key for the selected provider is missing or blank.
+Replace the legacy `SAG_RECAPTCHA_ENABLED` variable with `SAG_LOGIN_CAPCHA_ENABLE` when upgrading.
 
-If the host application already has a published `config/sag.php`, update its hostname settings
-to read the new plural environment variables as shown in the package configuration.
+If the host application already has a published `config/sag.php`, merge the login CAPTCHA
+settings and plural hostname variables from the package configuration.
 
 #### reCAPTCHA v3
 
@@ -191,7 +194,8 @@ Register the login domain with Google reCAPTCHA and use the corresponding v3 key
 For the local test app, set the hostname to `package-development.test` and use keys registered for that hostname.
 
 ```dotenv
-SAG_RECAPTCHA_ENABLED=true
+SAG_LOGIN_CAPCHA_ENABLE=true
+SAG_LOGIN_CAPTCHA_PROVIDER=recaptcha
 SAG_RECAPTCHA_SITE_KEY=
 SAG_RECAPTCHA_SECRET_KEY=
 SAG_RECAPTCHA_HOSTNAMES=package-development.test,admin-alt.example.com
@@ -208,6 +212,7 @@ Run `php artisan config:clear` after changing these settings if the configuratio
 Create a widget for the login domain in Cloudflare and set the following in the host application's `.env`.
 
 ```dotenv
+SAG_LOGIN_CAPCHA_ENABLE=true
 SAG_LOGIN_CAPTCHA_PROVIDER=turnstile
 SAG_TURNSTILE_SITE_KEY=
 SAG_TURNSTILE_SECRET_KEY=

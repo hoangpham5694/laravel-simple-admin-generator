@@ -15,25 +15,31 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    public function index(LoginCaptcha $captcha)
+    public function index()
     {
         if (Auth::guard('admin')->check()) {
             return redirect()->route('sag.dashboard');
         }
 
-        return view('sag::login', ['captchaField' => $captcha->tokenField(), 'captchaAction' => LoginCaptcha::ACTION]);
+        return view('sag::login', [
+            'captchaField' => config('sag.login_captcha_enabled') === true
+                ? app(LoginCaptcha::class)->tokenField()
+                : null,
+            'captchaAction' => LoginCaptcha::ACTION,
+        ]);
     }
 
-    public function login(Request $request, LoginCaptcha $captcha)
+    public function login(Request $request)
     {
+        $captcha = config('sag.login_captcha_enabled') === true ? app(LoginCaptcha::class) : null;
+
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
         ]);
 
-        $captchaField = $captcha->tokenField();
-
-        if ($captchaField !== null) {
+        if ($captcha !== null) {
+            $captchaField = $captcha->tokenField();
             $validated = $request->validate([
                 $captchaField => ['required', 'string', 'max:4096'],
             ], [
