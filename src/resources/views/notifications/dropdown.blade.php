@@ -21,6 +21,10 @@
                 @csrf
                 <button type="submit" class="dropdown-item text-wrap text-break {{ $entry->read_at ? '' : 'font-weight-bold' }}">
                     {{ $entry->data['title'] }}
+                    @if (($entry->data['route_name'] ?? null) === 'sag.orders.show' && $entry->created_at)
+                        <time class="d-block small text-muted" datetime="{{ $entry->created_at->toIso8601String() }}"
+                            title="{{ $entry->created_at->format('M j, Y H:i T') }}">{{ $entry->created_at->diffForHumans() }}</time>
+                    @endif
                 </button>
             </form>
         @empty
