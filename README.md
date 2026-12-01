@@ -175,7 +175,16 @@ and `--model-class` is available only with `--table`. Existing generated files
 are protected unless `--force` is passed. Add `--skip-menu` to omit the admin
 menu item.
 
-### reCAPTCHA v3 for admin login
+### CAPTCHA for admin login
+
+Set `SAG_LOGIN_CAPTCHA_PROVIDER` to `recaptcha` or `turnstile` to select a provider.
+When the selector is unset, `SAG_RECAPTCHA_ENABLED` controls whether reCAPTCHA v3 runs.
+CAPTCHA is disabled by default.
+
+If the host application already has a published `config/sag.php`, update its hostname settings
+to read the new plural environment variables as shown in the package configuration.
+
+#### reCAPTCHA v3
 
 Set these variables in the host application's `.env` to enable reCAPTCHA v3.
 Register the login domain with Google reCAPTCHA and use the corresponding v3 keys.
@@ -185,12 +194,31 @@ For the local test app, set the hostname to `package-development.test` and use k
 SAG_RECAPTCHA_ENABLED=true
 SAG_RECAPTCHA_SITE_KEY=
 SAG_RECAPTCHA_SECRET_KEY=
-SAG_RECAPTCHA_HOSTNAME=package-development.test
+SAG_RECAPTCHA_HOSTNAMES=package-development.test,admin-alt.example.com
 SAG_RECAPTCHA_MIN_SCORE=0.5
 ```
 
-The hostname defaults to the host portion of `APP_URL`. Run `php artisan config:clear` after changing
-these settings if the configuration is cached. reCAPTCHA is disabled by default.
+`SAG_RECAPTCHA_HOSTNAMES` accepts a comma-separated list of exact login hostnames.
+Set `SAG_RECAPTCHA_HOSTNAMES=` to skip the hostname check.
+If it is unset, the package uses the legacy `SAG_RECAPTCHA_HOSTNAME` value, then the hostname from `APP_URL`.
+Run `php artisan config:clear` after changing these settings if the configuration is cached.
+
+#### Cloudflare Turnstile
+
+Create a widget for the login domain in Cloudflare and set the following in the host application's `.env`.
+
+```dotenv
+SAG_LOGIN_CAPTCHA_PROVIDER=turnstile
+SAG_TURNSTILE_SITE_KEY=
+SAG_TURNSTILE_SECRET_KEY=
+SAG_TURNSTILE_HOSTNAMES=package-development.test,admin-alt.example.com
+```
+
+`SAG_TURNSTILE_HOSTNAMES` accepts a comma-separated list of exact login hostnames.
+Set `SAG_TURNSTILE_HOSTNAMES=` to skip the hostname check.
+If it is unset, the package uses the legacy `SAG_TURNSTILE_HOSTNAME` value, then the hostname from `APP_URL`.
+The login sends the token to Cloudflare Siteverify and checks the `admin_login` action and any configured hostnames.
+Run `php artisan config:clear` after changing these settings if the configuration is cached.
 
 ### Restrict host routes to super users
 

@@ -13,6 +13,9 @@ use HoangPhamDev\SimpleAdminGenerator\Console\SyncMenuFromJsonCommand;
 use HoangPhamDev\SimpleAdminGenerator\Http\Middleware\AuthAdmin;
 use HoangPhamDev\SimpleAdminGenerator\Http\Middleware\RequireSuperUser;
 use HoangPhamDev\SimpleAdminGenerator\Services\AdminMenuManager;
+use HoangPhamDev\SimpleAdminGenerator\Services\LoginCaptcha;
+use HoangPhamDev\SimpleAdminGenerator\Services\RecaptchaV3;
+use HoangPhamDev\SimpleAdminGenerator\Services\Turnstile;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Routing\Router;
@@ -25,6 +28,14 @@ class PackageServiceProvider extends ServiceProvider
     public function register()
     {
         $this->mergeConfigFrom(__DIR__.'/../config/config.php', 'sag');
+
+        $this->app->bind(LoginCaptcha::class, function ($app): LoginCaptcha {
+            return match (config('sag.login_captcha_provider')) {
+                null, 'recaptcha' => $app->make(RecaptchaV3::class),
+                'turnstile' => $app->make(Turnstile::class),
+                default => throw new \InvalidArgumentException('Invalid login CAPTCHA provider.'),
+            };
+        });
     }
 
     public function boot()

@@ -5,17 +5,22 @@ namespace HoangPhamDev\SimpleAdminGenerator\Services;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
-class RecaptchaV3
+class RecaptchaV3 implements LoginCaptcha
 {
-    public const ACTION = 'admin_login';
+    public function tokenField(): ?string
+    {
+        return config('sag.login_captcha_provider') === 'recaptcha' || config('sag.recaptcha.enabled')
+            ? 'g-recaptcha-response'
+            : null;
+    }
 
     public function verify(string $token): bool
     {
         $secret = config('sag.recaptcha.secret_key');
-        $hostname = config('sag.recaptcha.hostname');
+        $hostnames = CaptchaHostnames::parse(config('sag.recaptcha.hostname'));
         $threshold = config('sag.recaptcha.min_score');
 
-        if (!$secret || !$hostname || !config('sag.recaptcha.site_key')
+        if (!$secret || !config('sag.recaptcha.site_key')
             || !is_numeric($threshold) || $threshold < 0 || $threshold > 1) {
             return false;
         }
@@ -37,7 +42,7 @@ class RecaptchaV3
             && ($result['success'] ?? false) === true
             && empty($result['error-codes'])
             && ($result['action'] ?? null) === self::ACTION
-            && ($result['hostname'] ?? null) === $hostname
+            && (!$hostnames || in_array($result['hostname'] ?? null, $hostnames, true))
             && is_numeric($score) && $score >= $threshold && $score <= 1;
     }
 }

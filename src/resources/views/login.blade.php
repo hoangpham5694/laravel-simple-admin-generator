@@ -25,21 +25,23 @@
             <p class="login-box-msg">Sign in to start your session</p>
 
             <form action="{{route('sag.login')}}" method="post"
-                @if(config('sag.recaptcha.enabled'))
+                @if($captchaField === 'g-recaptcha-response')
                     data-recaptcha-site-key="{{ config('sag.recaptcha.site_key') }}"
-                    data-recaptcha-action="{{ \HoangPhamDev\SimpleAdminGenerator\Services\RecaptchaV3::ACTION }}"
+                    data-recaptcha-action="{{ $captchaAction }}"
                 @endif
             >
                 @csrf
-                @if(config('sag.recaptcha.enabled'))
+                @if($captchaField === 'g-recaptcha-response')
                     <input type="hidden" name="g-recaptcha-response" value="">
-                    @error('g-recaptcha-response')
-                        <p class="text-danger" role="alert">{{ $message }}</p>
-                    @enderror
                     <p class="text-danger" role="alert" data-recaptcha-error hidden>
                         Could not verify reCAPTCHA. Please try again.
                     </p>
                     <noscript><p class="text-danger">Enable JavaScript to complete reCAPTCHA verification.</p></noscript>
+                @endif
+                @if($captchaField !== null)
+                    @error($captchaField)
+                        <p class="text-danger" role="alert">{{ $message }}</p>
+                    @enderror
                 @endif
                 <div class="form-group">
                     <div class="input-group">
@@ -69,6 +71,12 @@
                     @enderror
                 </div>
 
+
+                @if($captchaField === 'cf-turnstile-response')
+                    <div class="cf-turnstile mt-3" data-sitekey="{{ config('sag.turnstile.site_key') }}"
+                         data-action="{{ $captchaAction }}" data-size="flexible"></div>
+                    <noscript><p class="text-danger">Enable JavaScript to complete Turnstile verification.</p></noscript>
+                @endif
 
                 <div class="row mt-3">
                     <div class="col-8">
@@ -110,7 +118,7 @@
 <script src="{{asset('sag/plugins/bootstrap/js/bootstrap.bundle.min.js')}}"></script>
 <!-- AdminLTE App -->
 <script src="{{asset('sag/dist/js/adminlte.min.js')}}"></script>
-@if(config('sag.recaptcha.enabled'))
+@if($captchaField === 'g-recaptcha-response')
     <script src="https://www.google.com/recaptcha/api.js?render={{ config('sag.recaptcha.site_key') }}" defer></script>
     <script>
         (() => {
@@ -162,6 +170,8 @@
             window.addEventListener('pageshow', reset);
         })();
     </script>
+@elseif($captchaField === 'cf-turnstile-response')
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" defer></script>
 @endif
 </body>
 </html>

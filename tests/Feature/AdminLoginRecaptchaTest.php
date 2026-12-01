@@ -68,8 +68,21 @@ class AdminLoginRecaptchaTest extends TestCase
             ->assertRedirect(route('sag.index'))->assertSessionHasErrors('g-recaptcha-response');
     }
 
+    public function test_verified_token_allows_any_hostname_when_the_list_is_empty(): void
+    {
+        config(['sag.recaptcha.hostname' => ' , ']);
+        Http::fake([self::VERIFY_URL => Http::response(
+            ['hostname' => 'another.example.test'] + $this->validResponse()
+        )]);
+        $this->expectSuccessfulAuthentication();
+
+        $this->post(route('sag.login'), self::CREDENTIALS + self::TOKEN)
+            ->assertRedirect(route('sag.dashboard'));
+    }
+
     public function test_verified_token_allows_login(): void
     {
+        config(['sag.recaptcha.hostname' => 'first.example.test, , package-development.test']);
         Http::fake([self::VERIFY_URL => Http::response($this->validResponse())]);
         $this->expectSuccessfulAuthentication();
 

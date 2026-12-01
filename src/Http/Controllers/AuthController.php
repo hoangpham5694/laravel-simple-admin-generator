@@ -4,7 +4,7 @@ namespace HoangPhamDev\SimpleAdminGenerator\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use HoangPhamDev\SimpleAdminGenerator\Models\Admin;
-use HoangPhamDev\SimpleAdminGenerator\Services\RecaptchaV3;
+use HoangPhamDev\SimpleAdminGenerator\Services\LoginCaptcha;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,32 +15,34 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
-    public function index()
+    public function index(LoginCaptcha $captcha)
     {
         if (Auth::guard('admin')->check()) {
             return redirect()->route('sag.dashboard');
         }
 
-        return view('sag::login');
+        return view('sag::login', ['captchaField' => $captcha->tokenField(), 'captchaAction' => LoginCaptcha::ACTION]);
     }
 
-    public function login(Request $request)
+    public function login(Request $request, LoginCaptcha $captcha)
     {
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
         ]);
 
-        if (config('sag.recaptcha.enabled')) {
-            $captcha = $request->validate([
-                'g-recaptcha-response' => ['required', 'string', 'max:4096'],
+        $captchaField = $captcha->tokenField();
+
+        if ($captchaField !== null) {
+            $validated = $request->validate([
+                $captchaField => ['required', 'string', 'max:4096'],
             ], [
-                'g-recaptcha-response.required' => 'Complete reCAPTCHA verification and try again.',
+                $captchaField.'.required' => 'Complete CAPTCHA verification and try again.',
             ]);
 
-            if (!app(RecaptchaV3::class)->verify($captcha['g-recaptcha-response'])) {
+            if (!$captcha->verify($validated[$captchaField])) {
                 return back()->withErrors([
-                    'g-recaptcha-response' => 'Could not verify reCAPTCHA. Please try again.',
+                    $captchaField => 'Could not verify CAPTCHA. Please try again.',
                 ])->withInput($request->only('email', 'remember'));
             }
         }
