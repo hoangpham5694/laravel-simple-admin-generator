@@ -121,6 +121,7 @@ class PackageServiceProvider extends ServiceProvider
     {
         if ($this->app->runningInConsole()) {
             $this->commands([
+                \HoangPhamDev\SimpleAdminGenerator\Console\GenerateSearchProviderCommand::class,
                 InstallCommand::class,
                 PruneNotificationsCommand::class,
                 GenerateControllerCommand::class,
