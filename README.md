@@ -177,12 +177,12 @@ menu item.
 
 ### CAPTCHA for admin login
 
-Set `SAG_LOGIN_CAPCHA_ENABLE=true` to enable CAPTCHA for admin login with either provider.
+Set `SAG_LOGIN_CAPTCHA_ENABLE=true` to enable CAPTCHA for admin login with either provider.
 CAPTCHA is disabled by default. Set `SAG_LOGIN_CAPTCHA_PROVIDER` to `recaptcha` or `turnstile`.
 When CAPTCHA is enabled, the provider and its site key and secret key are required.
 The package throws a configuration exception if the provider is missing or unsupported,
 or if either key for the selected provider is missing or blank.
-Replace the legacy `SAG_RECAPTCHA_ENABLED` variable with `SAG_LOGIN_CAPCHA_ENABLE` when upgrading.
+Use `SAG_LOGIN_CAPTCHA_ENABLE` when upgrading. The previous spelling, `SAG_LOGIN_CAPCHA_ENABLE`, is used as a fallback only when the corrected variable is unset.
 
 If the host application already has a published `config/sag.php`, merge the login CAPTCHA
 settings and plural hostname variables from the package configuration.
@@ -194,7 +194,7 @@ Register the login domain with Google reCAPTCHA and use the corresponding v3 key
 For the local test app, set the hostname to `package-development.test` and use keys registered for that hostname.
 
 ```dotenv
-SAG_LOGIN_CAPCHA_ENABLE=true
+SAG_LOGIN_CAPTCHA_ENABLE=true
 SAG_LOGIN_CAPTCHA_PROVIDER=recaptcha
 SAG_RECAPTCHA_SITE_KEY=
 SAG_RECAPTCHA_SECRET_KEY=
@@ -212,7 +212,7 @@ Run `php artisan config:clear` after changing these settings if the configuratio
 Create a widget for the login domain in Cloudflare and set the following in the host application's `.env`.
 
 ```dotenv
-SAG_LOGIN_CAPCHA_ENABLE=true
+SAG_LOGIN_CAPTCHA_ENABLE=true
 SAG_LOGIN_CAPTCHA_PROVIDER=turnstile
 SAG_TURNSTILE_SITE_KEY=
 SAG_TURNSTILE_SECRET_KEY=

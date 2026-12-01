@@ -11,7 +11,7 @@ return [
     'middleware' => ['web'], // you probably want to include 'web' here
     // Absolute path in the host Laravel application. Null uses resources/admin-menu-items.json.
     'menu_json_path' => null,
-    'login_captcha_enabled' => env('SAG_LOGIN_CAPCHA_ENABLE', false),
+    'login_captcha_enabled' => env('SAG_LOGIN_CAPTCHA_ENABLE', env('SAG_LOGIN_CAPCHA_ENABLE', false)),
     'login_captcha_provider' => env('SAG_LOGIN_CAPTCHA_PROVIDER'),
     'turnstile' => [
         'site_key' => env('SAG_TURNSTILE_SITE_KEY'),
